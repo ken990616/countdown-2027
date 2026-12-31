@@ -1,10 +1,10 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>2027 跨年倒數</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at bottom,#482046,transparent 58%),linear-gradient(#04071a,#151332);color:#fff7ea;font-family:Arial,sans-serif;text-align:center;min-height:100svh;display:grid;place-items:center}canvas,header,footer{position:fixed;inset:0;width:100%}canvas{height:100%;z-index:-1}header{bottom:auto;padding:4vmin;display:flex;justify-content:space-between}button,select{background:#101329cc;border:1px solid #ffffff42;border-radius:30px;padding:10px 16px;color:white;font-size:14px;cursor:pointer}h1{font-size:min(6vw,8vh);letter-spacing:.15em;margin:0 0 5vh}strong{color:#ffd694;font:italic 1.5em Georgia;letter-spacing:0}section{display:flex;align-items:start;justify-content:center;text-shadow:0 4px 30px #08061f}b{font-size:min(15vw,25vh);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}i{font:normal min(9vw,15vh)/1.5 Arial;color:#efbc85;margin:0 2vw}small{display:block;margin-top:2vh;color:#ffdaaa;font-size:clamp(14px,2vw,22px)}footer{top:auto;bottom:5vh;font:16px monospace;color:#ebdaef}main{padding:70px 0} 
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at bottom,#482046,transparent 58%),linear-gradient(#04071a,#151332);color:#fff7ea;font-family:Arial,sans-serif;text-align:center;min-height:100svh;display:grid;place-items:center}canvas,header,footer{position:fixed;inset:0;width:100%}canvas{height:100%;z-index:-1}header{bottom:auto;padding:4vmin;display:flex;justify-content:space-between}button{background:#101329cc;border:1px solid #ffffff42;border-radius:30px;padding:10px 16px;color:white;font-size:14px;cursor:pointer}h1{font-size:min(6vw,8vh);letter-spacing:.15em;margin:0 0 5vh}strong{color:#ffd694;font:italic 1.5em Georgia;letter-spacing:0}section{display:flex;align-items:start;justify-content:center;text-shadow:0 4px 30px #08061f}b{font-size:min(15vw,25vh);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}i{font:normal min(9vw,15vh)/1.5 Arial;color:#efbc85;margin:0 2vw}small{display:block;margin-top:2vh;color:#ffdaaa;font-size:clamp(14px,2vw,22px)}footer{top:auto;bottom:5vh;font:16px monospace;color:#ebdaef}main{padding:70px 0} 
 html{-webkit-text-size-adjust:100%}
 body{min-height:100dvh}
 header{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
-button,select{min-height:44px;font-size:16px}
+button{min-height:44px;font-size:16px}
 footer{bottom:max(10px,env(safe-area-inset-bottom))}
 @media(orientation:portrait) and (max-width:850px){
 footer:after{content:"將手機橫放，放大倒數數字";display:block;font:14px sans-serif;margin:16px 0;color:#ffdaaa}
@@ -18,23 +18,28 @@ i{margin:0 1.4cqw;font-size:min(10cqw,20dvh)}
 small{margin-top:1dvh;font-size:clamp(13px,5dvh,22px)}
 footer{font-size:14px}
 }
+header{align-items:center}header span{font-size:14px;color:#ffdaaa}
+aside{margin-top:clamp(16px,5dvh,50px);font-size:clamp(14px,2vw,21px);color:#fff0dc}
+#live:before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;margin-right:.6em;background:#aaa}
+#live.online:before{background:#78efbc;box-shadow:0 0 10px #78efbc99}
+@media(orientation:landscape) and (max-height:600px){aside{margin-top:3dvh;font-size:clamp(13px,4dvh,18px)}b{font-size:min(17cqw,30dvh)}}
 </style>
-<canvas></canvas><header><select aria-label="時區"><option value="-8">UTC−8</option><option value="8">台灣 UTC+8</option></select><button>⛶　全螢幕</button></header>
+<canvas></canvas><header><span>台灣時間 UTC+8</span><button>⛶　全螢幕</button></header>
 <main><h1><strong>2027</strong> 跨年倒數</h1><section></section></main><footer></footer>
 <script>
-const $=s=>document.querySelector(s), zone=$('select'),btn=$('button'),c=$('canvas'),g=c.getContext('2d')
+const $=s=>document.querySelector(s), btn=$('button'),c=$('canvas'),g=c.getContext('2d')
 $('section').innerHTML=[...'天時分秒'].map(x=>'<div><b></b><small>'+x+'</small></div>').join('<i>:</i>')
 const digits=document.querySelectorAll('b')
 let done=false
 function tick(){
-const now=Date.now()+zone.value*3600000,n=Math.max(0,Math.ceil((Date.UTC(2027,0,1)-now)/1000))
+const now=Date.now()+8*3600000,n=Math.max(0,Math.ceil((Date.UTC(2027,0,1)-now)/1000))
 done=!n
 $('section').style.display=n?'flex':'none'
 $('h1').innerHTML='<strong>2027</strong> '+(n?'跨年倒數':'新年快樂！')
 digits.forEach((d,i)=>d.textContent=String(Math.floor(n/[86400,3600,60,1][i])%[Infinity,24,60,60][i]).padStart(2,'0'))
 $('footer').textContent='現在時間　'+new Date(now).toISOString().slice(0,19).replace('T',' ')
 }
-zone.onchange=tick;tick();setInterval(tick,150)
+tick();setInterval(tick,150)
 if(!document.fullscreenEnabled)btn.hidden=true
 btn.onclick=async()=>{
 if(document.fullscreenElement)return document.exitFullscreen()
