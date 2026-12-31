@@ -72,37 +72,50 @@ g.strokeStyle=p.color;g.globalAlpha=(1-a)**2;g.beginPath()
 for(let k of [a-.055,a])g.lineTo(p.x+p.u*k*(2-k),p.y+p.v*k*(2-k)+90*k*k)
 g.stroke();return true});g.globalAlpha=1;requestAnimationFrame(paint)}
 paint(0)
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script type="module">
+</script><script>
+(()=>{
 const label=document.querySelector('#live')
-function offline(){
- label.className=''
- label.textContent='暫時無法取得觀看人數'
-}
-const timeout=setTimeout(offline,12000)
+let id=crypto.randomUUID(), timer, current, failures=0
 try{
- const {createClient}=globalThis.supabase
- const client=createClient('https://cdirfhjusjttaarahptz.supabase.co','sb_publishable_gyFqueE8IOF_EXD90KvHNA_TXKG1Sil',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
- let id=crypto.randomUUID()
- try{
  const key='countdown2027:viewer'
- id=localStorage.getItem(key)||id
+ const saved=localStorage.getItem(key)
+ if(saved&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(saved))id=saved
  localStorage.setItem(key,id)
- }catch{}
- const room=client.channel('countdown-2027',{config:{presence:{key:id}}})
- room.on('presence',{event:'sync'},()=>{
- const keys=Object.keys(room.presenceState())
- if(!keys.includes(id))return
- clearTimeout(timeout)
+}catch{}
+function stop(){
+ clearTimeout(timer)
+ if(current)current.abort()
+ current=null
+}
+async function ping(){
+ stop()
+ const controller=current=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),8000)
+ try{
+ const res=await fetch('https://cdirfhjusjttaarahptz.supabase.co/rest/v1/rpc/countdown_ping',{
+ method:'POST',headers:{apikey:'sb_publishable_gyFqueE8IOF_EXD90KvHNA_TXKG1Sil','Content-Type':'application/json'},
+ body:JSON.stringify({viewer:id}),signal:controller.signal})
+ if(!res.ok)throw Error()
+ const n=await res.json()
+ if(current!==controller)return
+ if(!Number.isSafeInteger(n)||n<1)throw Error()
+ failures=0
  label.className='online'
- label.textContent='目前共有 '+keys.length.toLocaleString('zh-TW')+' 人一起觀看（含你）'
- }).subscribe(async status=>{
- if(status==='SUBSCRIBED'){
- if(await room.track({watching:true})!=='ok')offline()
- }else offline()
- })
- addEventListener('pagehide',()=>client.removeChannel(room))
- addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-}catch{offline()}
+ label.textContent='目前共有 '+n.toLocaleString('zh-TW')+' 人一起觀看（含你）'
+ }catch{
+ if(current!==controller)return
+ failures++
+ label.className=''
+ label.textContent=failures<3?'正在重新連線…':'暫時無法連線，正在重試…'
+ }finally{
+ clearTimeout(timeout)
+ if(current===controller)timer=setTimeout(ping,failures?Math.min(10000,2000*failures):10000)
+ }
+}
+addEventListener('online',ping)
+addEventListener('pagehide',stop)
+addEventListener('pageshow',e=>{if(e.persisted)ping()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()})
+ping()
+})()
 </script></html>
-
