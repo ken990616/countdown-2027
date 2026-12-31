@@ -25,7 +25,7 @@ aside{margin-top:clamp(16px,5dvh,50px);font-size:clamp(14px,2vw,21px);color:#fff
 @media(orientation:landscape) and (max-height:600px){aside{margin-top:3dvh;font-size:clamp(13px,4dvh,18px)}b{font-size:min(17cqw,30dvh)}}
 </style>
 <canvas></canvas><header><span>台灣時間 UTC+8</span><button>⛶　全螢幕</button></header>
-<main><h1><strong>2027</strong> 跨年倒數</h1><section></section></main><footer></footer>
+<main><h1><strong>2027</strong> 跨年倒數</h1><section></section><aside><span id="live">正在連線…</span></aside></main><footer></footer>
 <script>
 const $=s=>document.querySelector(s), btn=$('button'),c=$('canvas'),g=c.getContext('2d')
 $('section').innerHTML=[...'天時分秒'].map(x=>'<div><b></b><small>'+x+'</small></div>').join('<i>:</i>')
@@ -60,5 +60,37 @@ g.strokeStyle=p.color;g.globalAlpha=(1-a)**2;g.beginPath()
 for(let k of [a-.055,a])g.lineTo(p.x+p.u*k*(2-k),p.y+p.v*k*(2-k)+90*k*k)
 g.stroke();return true});g.globalAlpha=1;requestAnimationFrame(paint)}
 paint(0)
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script type="module">
+const label=document.querySelector('#live')
+function offline(){
+ label.className=''
+ label.textContent='暫時無法取得觀看人數'
+}
+const timeout=setTimeout(offline,12000)
+try{
+ const {createClient}=globalThis.supabase
+ const client=createClient('https://cdirfhjusjttaarahptz.supabase.co','sb_publishable_gyFqueE8IOF_EXD90KvHNA_TXKG1Sil',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
+ let id=crypto.randomUUID()
+ try{
+ const key='countdown2027:viewer'
+ id=localStorage.getItem(key)||id
+ localStorage.setItem(key,id)
+ }catch{}
+ const room=client.channel('countdown-2027',{config:{presence:{key:id}}})
+ room.on('presence',{event:'sync'},()=>{
+ const keys=Object.keys(room.presenceState())
+ if(!keys.includes(id))return
+ clearTimeout(timeout)
+ label.className='online'
+ label.textContent='目前共有 '+keys.length.toLocaleString('zh-TW')+' 人一起觀看（含你）'
+ }).subscribe(async status=>{
+ if(status==='SUBSCRIBED'){
+ if(await room.track({watching:true})!=='ok')offline()
+ }else offline()
+ })
+ addEventListener('pagehide',()=>client.removeChannel(room))
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+}catch{offline()}
 </script></html>
 
