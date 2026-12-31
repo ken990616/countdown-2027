@@ -20,9 +20,21 @@ footer{font-size:14px}
 }
 header{align-items:center}header span{font-size:14px;color:#ffdaaa}
 aside{margin-top:clamp(16px,5dvh,50px);font-size:clamp(14px,2vw,21px);color:#fff0dc}
+#live{
+ display:inline-block;max-width:94vw;line-height:1.45;
+ padding:.55em clamp(14px,4.5vw,32px);border:1.5px solid transparent;border-radius:999px;
+ background:linear-gradient(#191125,#191125) padding-box,
+ linear-gradient(115deg,#bc8038,#fff2b6 24%,#e0a44d 48%,#fff0a8 76%,#c68a40) border-box;
+ box-shadow:inset 0 0 .42em #ffc65c59,inset 0 0 1.1em #f5a83630,0 0 .8em #ffc15b24;
+ color:#fff2cf
+}
+@media(orientation:landscape) and (max-height:600px){
+ #live{padding:.3em 1.2em}
+ aside{margin-top:2dvh}
+}
 #live:before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;margin-right:.6em;background:#aaa}
 #live.online:before{background:#78efbc;box-shadow:0 0 10px #78efbc99}
-@media(orientation:landscape) and (max-height:600px){aside{margin-top:3dvh;font-size:clamp(13px,4dvh,18px)}b{font-size:min(17cqw,30dvh)}}
+@media(orientation:landscape) and (max-height:600px){aside{margin-top:2dvh;font-size:clamp(13px,4dvh,18px)}b{font-size:min(17cqw,30dvh)}}
 </style>
 <canvas></canvas><header><span>台灣時間 UTC+8</span><button>⛶　全螢幕</button></header>
 <main><h1><strong>2027</strong> 跨年倒數</h1><section></section><aside><span id="live">正在連線…</span></aside></main><footer></footer>
